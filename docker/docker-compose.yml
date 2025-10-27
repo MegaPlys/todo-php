@@ -1,0 +1,43 @@
+services:
+  # Serviço de Aplicação PHP (com Apache)
+  app:
+    build:
+      context: . # Busca o Dockerfile na pasta 'docker/'
+      dockerfile: Dockerfile
+    container_name: php_apache_app
+    restart: unless-stopped
+    working_dir: /var/www/html
+    # Mapeia a porta 80 do container para a porta definida em WEB_PORT no .env
+    ports:
+      - "${WEB_PORT}:80" 
+    volumes:
+      # Monta o diretório src/ (que está UM nível acima) no diretório web do Apache
+      - ../src:/var/www/html 
+    environment:
+      # Variáveis usadas pelo PHP para acessar o banco de dados
+      DB_HOST: db
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASS: ${POSTGRES_PASSWORD}
+    depends_on:
+      - db
+
+  # Serviço de Banco de Dados (PostgreSQL 15)
+  db:
+    image: postgres:15
+    container_name: postgres_db
+    restart: unless-stopped
+    environment:
+      # Variáveis do banco de dados, lidas do arquivo .env
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      # Armazenamento persistente para os dados
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "${DB_PORT}:5432"
+
+# Volumes para persistência de dados
+volumes:
+  postgres_data:

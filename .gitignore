@@ -1,0 +1,20 @@
+# Arquivos de ambiente 
+.env
+docker/.env
+
+# Docker
+*.log
+*.pid
+
+# Dependências e builds
+vendor/
+node_modules/
+coverage/
+
+# Configurações locais
+.vscode/
+.idea/
+*.swp
+*.swo
+*.bak
+*.tmp
